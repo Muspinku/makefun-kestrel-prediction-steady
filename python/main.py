@@ -51,7 +51,7 @@ def save_state(st):
 def gamma_markets():
     """Polymarket public markets keyed by question text."""
     out = {}
-    for offset in (0, 500, 1000):
+    for offset in range(0, 3000, 100):
         rows = curl_json("https://gamma-api.polymarket.com/markets"
                          f"?active=true&closed=false&limit=500&offset={offset}")
         if not rows:
@@ -134,14 +134,14 @@ def main():
         if i["event_id"] in held_events:
             continue
         ed = event_date(i["event_id"])
-        if not ed or ed < now + timedelta(hours=12) or ed > DEADLINE + timedelta(days=3):
+        if not ed or ed < now + timedelta(hours=12) or ed > DEADLINE + timedelta(days=700):
             continue
         m = markets.get(i["name"])
         if not m:
             continue
         px = market_price(m, i["outcome_side"])
         liq = float(m.get("liquidity") or 0)
-        if px is None or not (0.85 <= px <= 0.93) or liq < 50000:
+        if px is None or not (0.85 <= px <= 0.96) or liq < 50000:
             continue
         cands.append((abs(px - 0.89), i, px, liq))
     cands.sort(key=lambda x: x[0])
