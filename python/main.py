@@ -54,7 +54,7 @@ def gamma_markets():
     for offset in range(0, 3000, 100):
         rows = curl_json("https://gamma-api.polymarket.com/markets"
                          f"?active=true&closed=false&limit=500&offset={offset}")
-        if not rows:
+        if not isinstance(rows, list) or not rows:
             break
         for m in rows:
             out[m.get("question", "")] = m
